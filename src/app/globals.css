@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #FCFCFC;
+    --foreground: #000000;
+    --card: #FCFCFC;
+    --card-foreground: #000000;
+    --popover: #FFFFFF;
+    --popover-foreground: #000000;
+    --primary: #000000;
+    --primary-foreground: #FFFFFF;
+    --secondary: #6B7280;
+    --secondary-foreground: #000000;
+    --muted: #E5E7EB;
+    --muted-foreground: #6B7280;
+    --accent: #E5E7EB;
+    --accent-foreground: #000000;
+    --destructive: #B91C1C;
+    --border: #E5E7EB;
+    --input: #E5E7EB;
+    --ring: #000000;
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-[#FCFCFC] text-[#000000] antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .btn-maja-primary {
+    @apply inline-flex items-center justify-center bg-black text-white border border-black text-[16px] leading-[24px] font-bold h-12 px-7 rounded-[4px] transition-colors hover:bg-[#333333] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-maja-secondary {
+    @apply inline-flex items-center justify-center bg-white text-black border border-[#E5E7EB] text-[16px] leading-[24px] font-bold h-12 px-7 rounded-[4px] transition-colors hover:bg-[#E5E7EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .input-maja {
+    @apply w-full bg-white text-black border border-[#E5E7EB] text-[16px] leading-[24px] rounded-[8px] p-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black placeholder:text-[#6B7280];
+  }
+
+  .card-maja {
+    @apply bg-[#FCFCFC] text-black border border-[#E5E7EB] rounded-[8px] p-4;
+  }
+}

@@ -1,0 +1,82 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/features/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ["Inter", "system-ui", "sans-serif"],
+      },
+      colors: {
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        card: "var(--card)",
+        "card-foreground": "var(--card-foreground)",
+        popover: "var(--popover)",
+        "popover-foreground": "var(--popover-foreground)",
+        primary: "var(--primary)",
+        "primary-foreground": "var(--primary-foreground)",
+        secondary: "var(--secondary)",
+        "secondary-foreground": "var(--secondary-foreground)",
+        muted: "var(--muted)",
+        "muted-foreground": "var(--muted-foreground)",
+        accent: "var(--accent)",
+        "accent-foreground": "var(--accent-foreground)",
+        destructive: "var(--destructive)",
+        border: "var(--border)",
+        input: "var(--input)",
+        ring: "var(--ring)",
+        maja: {
+          black: "#000000",
+          secondary: "#6B7280",
+          tertiary: "#E5E7EB",
+          neutral: "#FCFCFC",
+          surface: "#FFFFFF",
+          "on-surface": "#000000",
+          error: "#B91C1C",
+          border: "#E5E7EB",
+          overlay: "#000000CC",
+        },
+      },
+      spacing: {
+        "maja-xs": "6px",
+        "maja-sm": "14px",
+        "maja-md": "24px",
+        "maja-lg": "40px",
+        "maja-xl": "64px",
+        "maja-gutter": "24px",
+        "maja-section": "64px",
+      },
+      borderRadius: {
+        "maja-sm": "4px",
+        "maja-md": "8px",
+        "maja-lg": "12px",
+        "maja-xl": "16px",
+        "maja-full": "9999px",
+      },
+      fontSize: {
+        "maja-display": ["56px", { lineHeight: "1", letterSpacing: "-0.03em", fontWeight: "700" }],
+        "maja-h-lg": ["40px", { lineHeight: "1.05", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "maja-h-md": ["28px", { lineHeight: "46.2px", letterSpacing: "0px", fontWeight: "700" }],
+        "maja-h-sm": ["24px", { lineHeight: "24px", letterSpacing: "-0.025em", fontWeight: "700" }],
+        "maja-title-md": ["19px", { lineHeight: "24px", letterSpacing: "0px", fontWeight: "600" }],
+        "maja-title-sm": ["18px", { lineHeight: "22px", letterSpacing: "0px", fontWeight: "600" }],
+        "maja-body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0px", fontWeight: "400" }],
+        "maja-body-md": ["14px", { lineHeight: "22px", letterSpacing: "0px", fontWeight: "400" }],
+        "maja-body-sm": ["12px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "400" }],
+        "maja-label-lg": ["16px", { lineHeight: "24px", letterSpacing: "0px", fontWeight: "700" }],
+        "maja-label-md": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "700" }],
+        "maja-label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.04em", fontWeight: "700" }],
+        "maja-caption": ["11px", { lineHeight: "14px", letterSpacing: "0.08em", fontWeight: "500" }],
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
