@@ -12,7 +12,6 @@ import type { FolioRegistrationInput } from "../types/folio.types";
  */
 interface FolioRegistrationFormProps {
   folio: string;
-  userEmail: string;
   onRegister: (data: FolioRegistrationInput, turnstileToken?: string) => Promise<void>;
   isRegistering: boolean;
   error?: string;
@@ -25,7 +24,6 @@ interface FolioRegistrationFormProps {
  */
 export function FolioRegistrationForm({
   folio,
-  userEmail,
   onRegister,
   isRegistering,
   error,
@@ -37,7 +35,7 @@ export function FolioRegistrationForm({
     formState: { errors },
   } = useForm<FolioRegistrationInput>({
     resolver: zodResolver(folioRegistrationSchema),
-    defaultValues: { folio, collaborator_name: userEmail },
+    defaultValues: { folio },
   });
 
   const onSubmit = async (data: FolioRegistrationInput) => {
@@ -69,14 +67,15 @@ export function FolioRegistrationForm({
 
       <div className="space-y-2">
         <label htmlFor="collaborator_name" className="text-maja-label-md text-[#000000]">
-          Colaborador (correo electrónico)
+          Colaborador
         </label>
         <input
           id="collaborator_name"
           type="text"
-          className="input-maja bg-[#FCFCFC] text-[#6B7280] cursor-not-allowed"
-          disabled
+          placeholder="Nombre del colaborador"
+          className="input-maja"
           {...register("collaborator_name")}
+          autoFocus
         />
         {errors.collaborator_name && (
           <p className="text-maja-body-sm text-[#B91C1C]">{errors.collaborator_name.message}</p>

@@ -151,7 +151,6 @@ export function HomePage({ userEmail }: HomePageProps) {
           <div className="space-y-maja-md">
             <FolioRegistrationForm
               folio={folio}
-              userEmail={userEmail}
               onRegister={handleRegister}
               isRegistering={isRegistering}
               error={registerError}
