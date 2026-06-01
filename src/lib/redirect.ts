@@ -6,7 +6,8 @@ const ALLOWED_ORIGINS = [
 
 const FORWARDED_ORIGIN_PATTERNS = [
   /^https:\/\/registro-de-balones(-[a-z0-9]+)?\.vercel\.app$/,
-  /^https:\/\/[a-z0-9-]+\.vercel\.app$/,
+  /^https:\/\/registro-de-balones\.pages\.dev$/,
+  /^https:\/\/registro-de-balones\.workers\.dev$/,
 ];
 
 /**

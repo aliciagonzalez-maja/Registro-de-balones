@@ -2,11 +2,12 @@
 
 import { headers } from "next/headers";
 import { createClient } from "@utils/supabase/server";
-import { folioRegistrationSchema } from "../schemas/folio.schema";
+import { folioRegistrationSchema, folioSearchSchema } from "../schemas/folio.schema";
 import { searchFolio, registerFolio } from "../services/folio.service";
 import { checkRateLimit, checkUserRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { audit } from "@/lib/audit";
+import { maskEmail } from "@/lib/pii";
 import type { BallDeliveryRecord } from "../types/folio.types";
 
 /** Extract the client IP from request headers (Cloudflare / fallback). */
@@ -14,7 +15,12 @@ async function getClientIp(): Promise<string> {
   const h = await headers();
   const cfIp = h.get("cf-connecting-ip");
   if (cfIp) return cfIp;
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  const forwarded = h.get("x-forwarded-for");
+  if (forwarded) {
+    const ips = forwarded.split(",").map((s) => s.trim()).filter(Boolean);
+    return ips.length > 0 ? ips[0] : "unknown";
+  }
+  return h.get("x-real-ip") || "unknown";
 }
 
 /** Resolve the currently authenticated Supabase user, or null. */
@@ -77,15 +83,15 @@ export async function searchFolioAction(
   }
 
   const rawFolio = formData.get("folio") as string;
-  const folio = rawFolio?.trim().toUpperCase() ?? "";
-
-  if (!folio) {
-    return { error: "El folio es requerido", folio: "" };
+  const parsed = folioSearchSchema.safeParse({ folio: rawFolio });
+  if (!parsed.success) {
+    return { error: "Folio inválido", folio: rawFolio ?? "" };
   }
+  const folio = parsed.data.folio;
 
   try {
     const record = await searchFolio(folio);
-    audit("folio.search", { folio, found: !!record, userId: user?.id, email: user?.email });
+    audit("folio.search", { folio, found: !!record, userId: user?.id, email: user?.email ? maskEmail(user.email) : undefined });
     return { record, folio, error: undefined };
   } catch {
     audit("folio.search", { folio, error: true, userId: user?.id });
@@ -135,9 +141,7 @@ export async function registerFolioAction(
     await registerFolio({ ...validation.data, store_name: user.email });
     audit("folio.register", {
       folio: validation.data.folio,
-      customer_name: validation.data.customer_name,
       userId: user.id,
-      email: user.email,
     });
     return { success: true, error: undefined };
   } catch (err) {
