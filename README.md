@@ -1,6 +1,6 @@
-# BallDeliveryControl — Setup Guide
+# Registro de Balones — Delivery Control
 
-A Next.js 15 application for controlling exceptional ball deliveries to ecommerce customers. Built with the MAJA Sportswear design system, Supabase for database + auth, and deployable to Cloudflare Workers or Vercel.
+A Next.js 15 application for registering ball deliveries to ecommerce customers. Built with the MAJA Sportswear design system, Supabase for database + auth, and deployed to Cloudflare Workers.
 
 ---
 
@@ -10,12 +10,12 @@ A Next.js 15 application for controlling exceptional ball deliveries to ecommerc
 2. [Prerequisites](#2-prerequisites)
 3. [Supabase Setup](#3-supabase-setup)
 4. [Google OAuth Configuration](#4-google-oauth-configuration)
-5. [Cloudflare Turnstile (Optional)](#5-cloudflare-turnstile-optional)
+5. [Cloudflare Turnstile (Required)](#5-cloudflare-turnstile-required)
 6. [Local Development](#6-local-development)
 7. [Deploy to Cloudflare Workers](#7-deploy-to-cloudflare-workers)
-8. [Deploy to Vercel](#8-deploy-to-vercel)
-9. [Environment Variables Reference](#9-environment-variables-reference)
-10. [Troubleshooting](#10-troubleshooting)
+8. [Environment Variables Reference](#8-environment-variables-reference)
+9. [Troubleshooting](#9-troubleshooting)
+10. [Security](#10-security)
 
 ---
 
@@ -31,8 +31,8 @@ A Next.js 15 application for controlling exceptional ball deliveries to ecommerc
 - **Frontend:** Next.js 15 App Router with React Server Components
 - **Auth:** Supabase Auth with Google OAuth, restricted to `@majasportswear.com`
 - **Database:** PostgreSQL via Supabase with Row Level Security
-- **Bot Protection:** Cloudflare Turnstile (optional, skipped if not configured)
-- **Rate Limiting:** In-memory per-IP and per-user (30/min IP, 60/min user)
+- **Bot Protection:** Cloudflare Turnstile (fails closed in production if misconfigured)
+- **Rate Limiting:** In-memory per-IP and per-user (30/min IP, 60/min user) with login-specific limits (5/min per IP)
 
 ---
 
@@ -175,9 +175,9 @@ You will need all three values for the next steps.
 
 ---
 
-## 5. Cloudflare Turnstile (Optional)
+## 5. Cloudflare Turnstile (Required)
 
-The app includes Turnstile bot protection. If you don't configure it, the check is automatically skipped.
+The app includes Turnstile bot protection for all form submissions. In production, Turnstile **must** be configured — the server rejects requests if the secret key is missing.
 
 ### 5.1 Create a Turnstile Site
 
@@ -213,13 +213,7 @@ Open `.env.local` and fill in your values:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-```
-
-Optional (if you set up Turnstile):
-
-```env
 TURNSTILE_SITE_KEY=your-site-key
 TURNSTILE_SECRET_KEY=your-secret-key
 ```
@@ -248,6 +242,7 @@ npm run build    # Production build
 npm run start    # Start production server (requires build first)
 npm run lint     # Run ESLint
 npm run audit    # Security audit (checks for vulnerable packages)
+npm run deploy   # Build + deploy to Cloudflare Workers
 ```
 
 ---
@@ -289,11 +284,13 @@ Run these commands one by one. Each will prompt you for the value:
 ```bash
 npx wrangler secret put NEXT_PUBLIC_SUPABASE_URL --name registro-de-balones
 npx wrangler secret put NEXT_PUBLIC_SUPABASE_ANON_KEY --name registro-de-balones
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --name registro-de-balones
 npx wrangler secret put NEXT_PUBLIC_SITE_URL --name registro-de-balones
+npx wrangler secret put TURNSTILE_SECRET_KEY --name registro-de-balones
 ```
 
 For each, paste the corresponding value from your `.env.local` file.
+
+> **Note:** The `SUPABASE_SERVICE_ROLE_KEY` is not used by the application and should not be deployed.
 
 ### 7.5 Build and Deploy
 
@@ -336,80 +333,23 @@ https://registro-de-balones.<subdomain>.workers.dev/auth/callback
 
 ---
 
-## 8. Deploy to Vercel
-
-### 8.1 Install Vercel CLI
-
-```bash
-npm install -g vercel
-```
-
-### 8.2 Login
-
-```bash
-vercel login
-```
-
-### 8.3 First Deploy
-
-```bash
-vercel --yes
-```
-
-This links your project and deploys to a preview URL.
-
-### 8.4 Set Environment Variables
-
-```bash
-vercel env add NEXT_PUBLIC_SUPABASE_URL production
-vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production
-vercel env add SUPABASE_SERVICE_ROLE_KEY production
-vercel env add NEXT_PUBLIC_SITE_URL production
-```
-
-Paste the values when prompted.
-
-### 8.5 Production Deploy
-
-```bash
-vercel --prod
-```
-
-### 8.6 Connect Git Repository (Automatic Deploys)
-
-1. Go to [vercel.com](https://vercel.com) → your project → **Settings** → **Git**
-2. Connect your GitHub repository
-3. Every push to `main` will automatically deploy
-
-### 8.7 Update Supabase Redirect URLs
-
-Add your Vercel production URL to Supabase:
-
-```
-https://registro-de-balones.vercel.app/auth/callback
-```
-
----
-
-## 9. Environment Variables Reference
+## 8. Environment Variables Reference
 
 | Variable | Required | Description | Example |
-|---|---|---|---|
+|---|---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Your Supabase project URL | `https://xxxxx.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon/public key | `eyJ...` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Supabase service_role key (secret) | `eyJ...` |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Base URL of your deployment | `http://localhost:3000` |
-| `TURNSTILE_SITE_KEY` | No | Cloudflare Turnstile site key | `0x4AAAAAAA...` |
-| `TURNSTILE_SECRET_KEY` | No | Cloudflare Turnstile secret key | `0x4AAAAAAA...` |
+| `TURNSTILE_SITE_KEY` | Yes (prod) | Cloudflare Turnstile site key | `0x4AAAAAAA...` |
+| `TURNSTILE_SECRET_KEY` | Yes (prod) | Cloudflare Turnstile secret key | `0x4AAAAAAA...` |
 
 **Important:**
 - `NEXT_PUBLIC_` prefixed variables are visible in the browser
-- `SUPABASE_SERVICE_ROLE_KEY` should **never** be exposed to the browser
 - Never commit `.env.local` to Git (it is in `.gitignore`)
 
 ---
 
-## 10. Troubleshooting
+## 9. Troubleshooting
 
 ### Login redirects back to `/login`
 
@@ -420,8 +360,8 @@ https://registro-de-balones.vercel.app/auth/callback
 ### `Error de verificación de seguridad. Recargue la página.`
 
 - This means Turnstile is configured but the token is missing or invalid
-- If you don't want Turnstile, remove `TURNSTILE_SECRET_KEY` from your environment variables — the check will be skipped automatically
-- If you do want Turnstile, make sure the widget is rendered on the client side
+- Make sure `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set
+- In production, Turnstile **must** be configured — requests are rejected if the secret key is missing
 
 ### `Error al buscar el folio`
 
@@ -429,36 +369,11 @@ https://registro-de-balones.vercel.app/auth/callback
 - Check that the `ball_delivery_records` table exists (run the SQL from `supabase/init.sql`)
 - Check the Supabase logs in the dashboard for more details
 
-### Build fails with `pnpm` error
-
-- Remove `pnpm-lock.yaml` if it exists: `rm pnpm-lock.yaml`
-- The project uses `npm`, not `pnpm`
-
-### Wrangler says `Node.js v22 required`
-
-- Wrangler v4+ requires Node.js 22
-- The project uses Wrangler v3.112 which works with Node.js 20
-- If you accidentally upgraded, run: `npm install -D wrangler@3.112.0`
-
 ### Cloudflare Worker returns empty response
 
 - Check logs with: `npx wrangler tail registro-de-balones`
 - Verify all secrets are set: `npx wrangler secret list --name registro-de-balones`
 - Make sure the worker name in `wrangler.jsonc` matches the name you use in deploy commands
-
-### `npm audit` shows vulnerabilities
-
-Run:
-```bash
-npm audit fix
-```
-
-For breaking changes:
-```bash
-npm audit fix --force
-```
-
-Then re-run the build to confirm everything still works.
 
 ---
 
@@ -476,13 +391,16 @@ Then re-run the build to confirm everything still works.
 │   ├── features/
 │   │   └── folio-delivery/       # Feature module
 │   │       ├── actions/          # Server actions (search, register)
-│   │       ├── components/       # UI components
+│   │       ├── components/       # UI components (form, cards)
 │   │       ├── schemas/          # Zod validation schemas
 │   │       ├── services/         # Supabase database operations
 │   │       └── types/            # TypeScript interfaces
 │   ├── lib/
 │   │   ├── rate-limit.ts         # In-memory rate limiting
+│   │   ├── login-rate-limit.ts   # Login-specific rate limiting (5/min per IP)
 │   │   ├── turnstile.ts          # Cloudflare Turnstile verification
+│   │   ├── pii.ts                # PII masking utilities
+│   │   ├── redirect.ts           # Safe redirect validation
 │   │   └── audit.ts              # Audit logging
 │   └── middleware.ts             # Auth guard middleware
 ├── utils/
@@ -495,6 +413,38 @@ Then re-run the build to confirm everything still works.
 ├── tailwind.config.ts            # Tailwind CSS + MAJA design tokens
 └── package.json
 ```
+
+---
+
+## 10. Security
+
+### Authentication
+- Google OAuth restricted to `@majasportswear.com` domain (validated server-side)
+- Unconfirmed email addresses are rejected
+- Rate limited to 5 login attempts per minute per IP
+
+### Authorization
+- Row Level Security (RLS) on all database tables
+- Each store can only access its own records via `store_name = auth.jwt() ->> 'email'`
+
+### Input Validation
+- Zod schemas validate all input on both client and server (defense in depth)
+- Folio numbers are trimmed and uppercased consistently
+- Turnstile bot protection on all form submissions (fails closed in production)
+
+### PII Protection
+- Email addresses are not logged in audit trails
+- PII masking utilities available for display purposes
+
+### Rate Limiting
+- IP-based: 30 requests per 60-second window
+- User-based: 60 requests per 60-second window
+- Login-specific: 5 attempts per 60-second window per IP
+- Applied to search, registration, and auth callback endpoints
+
+### Auditing
+- All sensitive operations logged: login, logout, search, register, rate-limit hits, failed Turnstile
+- Audit events include userId (not email) to avoid PII exposure
 
 ---
 
