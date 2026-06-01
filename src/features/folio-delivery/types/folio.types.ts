@@ -17,7 +17,7 @@ export interface FolioSearchInput {
 /** Payload to register a new folio delivery. */
 export interface FolioRegistrationInput {
   folio: string;
-  customer_name: string;
+  customer_name?: string;
   collaborator_name: string;
 }
 

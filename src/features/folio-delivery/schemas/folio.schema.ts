@@ -19,10 +19,7 @@ const capitalizeFirstLetter = (v: string) =>
 /** Schema for the folio-registration form. */
 export const folioRegistrationSchema = z.object({
   folio: folioField,
-  customer_name: z
-    .string()
-    .min(1, "El nombre del cliente es requerido")
-    .max(100, "El nombre no puede exceder 100 caracteres"),
+  customer_name: z.string().default("No name"),
   collaborator_name: z
     .string()
     .min(1, "El nombre del colaborador es requerido")

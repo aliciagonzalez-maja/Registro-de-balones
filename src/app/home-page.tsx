@@ -66,7 +66,7 @@ export function HomePage({ userEmail }: HomePageProps) {
 
     const formData = new FormData();
     formData.append("folio", data.folio);
-    formData.append("customer_name", data.customer_name);
+    formData.append("customer_name", "No name");
     formData.append("collaborator_name", data.collaborator_name);
     if (turnstileToken) formData.append("cf-turnstile-response", turnstileToken);
 
@@ -82,7 +82,7 @@ export function HomePage({ userEmail }: HomePageProps) {
     const newRecord: BallDeliveryRecord = {
       id: "",
       folio: data.folio,
-      customer_name: data.customer_name,
+      customer_name: "No name",
       collaborator_name: data.collaborator_name,
       store_name: userEmail,
       created_at: new Date().toISOString(),

@@ -1,7 +1,6 @@
 import type { BallDeliveryRecord } from "../types/folio.types";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { maskEmail } from "@/lib/pii";
 
 /**
  * Props for the {@link FolioSuccessCard} component.
@@ -17,7 +16,6 @@ interface FolioSuccessCardProps {
  */
 export function FolioSuccessCard({ record }: FolioSuccessCardProps) {
   const formattedDate = format(new Date(record.created_at), "dd/MM/yyyy HH:mm", { locale: es });
-  const storeDisplay = record.store_name.includes("@") ? maskEmail(record.store_name) : record.store_name;
 
   return (
     <div className="w-full max-w-md mx-auto">
@@ -39,16 +37,12 @@ export function FolioSuccessCard({ record }: FolioSuccessCardProps) {
             <span className="text-maja-body-md text-[#000000] font-medium">{record.folio}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-maja-body-sm text-[#6B7280]">Cliente</span>
-            <span className="text-maja-body-md text-[#000000]">{record.customer_name}</span>
-          </div>
-          <div className="flex justify-between">
             <span className="text-maja-body-sm text-[#6B7280]">Colaborador</span>
             <span className="text-maja-body-md text-[#000000]">{record.collaborator_name}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-maja-body-sm text-[#6B7280]">Tienda</span>
-            <span className="text-maja-body-md text-[#000000]">{storeDisplay}</span>
+            <span className="text-maja-body-md text-[#000000]">{record.store_name}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-maja-body-sm text-[#6B7280]">Fecha</span>

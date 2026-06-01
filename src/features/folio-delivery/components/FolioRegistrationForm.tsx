@@ -68,23 +68,6 @@ export function FolioRegistrationForm({
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="customer_name" className="text-maja-label-md text-[#000000]">
-          Nombre del cliente
-        </label>
-        <input
-          id="customer_name"
-          type="text"
-          placeholder="Nombre del cliente"
-          className="input-maja"
-          {...register("customer_name")}
-          autoFocus
-        />
-        {errors.customer_name && (
-          <p className="text-maja-body-sm text-[#B91C1C]">{errors.customer_name.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
         <label htmlFor="collaborator_name" className="text-maja-label-md text-[#000000]">
           Colaborador (correo electrónico)
         </label>
